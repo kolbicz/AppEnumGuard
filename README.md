@@ -84,12 +84,12 @@ Release 1.2 can be built for either bootstrap:
 2. Install the tester IPA using a normal developer/sideloading signature.
 3. Leave AppEnumGuard injection disabled for **AppEnum Test**; v1.1 protects it
    from SpringBoard.
-4. Install WhatsApp, or enter the bundle identifier of another known installed
-   application.
+4. Select WhatsApp, YouTube, or Spotify from the menu; choose one you know is
+   installed.
 5. Enable **I confirm this app is installed** only after verifying that the
    target really is present, then tap **Run comparison**.
 
-Expected results with WhatsApp installed:
+Expected results with the selected target installed:
 
 | State | Target | Missing | Tester result |
 |---|---:|---:|---|

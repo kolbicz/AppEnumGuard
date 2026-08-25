@@ -22,8 +22,9 @@ static int QueryBundleIdentifier(NSString *bundleIdentifier) {
     return launchFunction(bundleIdentifier, nil, nil, nil, NO);
 }
 
-@interface TestViewController : UIViewController <UITextFieldDelegate>
-@property(nonatomic, strong) UITextField *bundleField;
+@interface TestViewController : UIViewController
+@property(nonatomic, copy) NSString *selectedBundleIdentifier;
+@property(nonatomic, strong) UIButton *targetButton;
 @property(nonatomic, strong) UISwitch *installedSwitch;
 @property(nonatomic, strong) UILabel *resultLabel;
 @end
@@ -44,20 +45,33 @@ static int QueryBundleIdentifier(NSString *bundleIdentifier) {
     instructions.translatesAutoresizingMaskIntoConstraints = NO;
     instructions.numberOfLines = 0;
     instructions.textAlignment = NSTextAlignmentCenter;
-    instructions.text = @"WhatsApp installed:\n9 / 7 = vulnerable\n7 / 7 = tweak working";
+    instructions.text = @"Select an app you know is installed:\n9 / 7 = vulnerable\n7 / 7 = tweak working";
 
-    self.bundleField = [UITextField new];
-    self.bundleField.translatesAutoresizingMaskIntoConstraints = NO;
-    self.bundleField.borderStyle = UITextBorderStyleRoundedRect;
-    self.bundleField.autocapitalizationType = UITextAutocapitalizationTypeNone;
-    self.bundleField.autocorrectionType = UITextAutocorrectionTypeNo;
-    self.bundleField.clearButtonMode = UITextFieldViewModeWhileEditing;
-    self.bundleField.placeholder = @"Bundle identifier";
-    self.bundleField.text = @"net.whatsapp.WhatsApp";
-    self.bundleField.delegate = self;
-    [self.bundleField addTarget:self
-                         action:@selector(bundleIdentifierChanged)
-               forControlEvents:UIControlEventEditingChanged];
+    self.selectedBundleIdentifier = @"net.whatsapp.WhatsApp";
+    self.targetButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    self.targetButton.translatesAutoresizingMaskIntoConstraints = NO;
+    self.targetButton.showsMenuAsPrimaryAction = YES;
+    [self.targetButton setTitle:@"WhatsApp ▾" forState:UIControlStateNormal];
+    self.targetButton.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];
+
+    __weak typeof(self) weakSelf = self;
+    UIAction *(^targetAction)(NSString *, NSString *) = ^UIAction *(NSString *name,
+                                                                    NSString *bundleIdentifier) {
+        return [UIAction actionWithTitle:name image:nil identifier:nil handler:^(__kindof UIAction *action) {
+            TestViewController *strongSelf = weakSelf;
+            strongSelf.selectedBundleIdentifier = bundleIdentifier;
+            [strongSelf.targetButton setTitle:[name stringByAppendingString:@" ▾"]
+                                      forState:UIControlStateNormal];
+            strongSelf.installedSwitch.on = NO;
+            strongSelf.resultLabel.text = @"Ready";
+            strongSelf.resultLabel.textColor = UIColor.labelColor;
+        }];
+    };
+    self.targetButton.menu = [UIMenu menuWithTitle:@"Test installed app" children:@[
+        targetAction(@"WhatsApp", @"net.whatsapp.WhatsApp"),
+        targetAction(@"YouTube", @"com.google.ios.youtube"),
+        targetAction(@"Spotify", @"com.spotify.client")
+    ]];
 
     UILabel *installedLabel = [UILabel new];
     installedLabel.text = @"I confirm this app is installed";
@@ -87,7 +101,7 @@ static int QueryBundleIdentifier(NSString *bundleIdentifier) {
     self.resultLabel.text = @"Ready";
 
     UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[
-        title, instructions, self.bundleField, confirmation, testButton, self.resultLabel
+        title, instructions, self.targetButton, confirmation, testButton, self.resultLabel
     ]];
     stack.translatesAutoresizingMaskIntoConstraints = NO;
     stack.axis = UILayoutConstraintAxisVertical;
@@ -99,26 +113,13 @@ static int QueryBundleIdentifier(NSString *bundleIdentifier) {
         [stack.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:24],
         [stack.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-24],
         [stack.centerYAnchor constraintEqualToAnchor:safe.centerYAnchor],
-        [self.bundleField.heightAnchor constraintEqualToConstant:44]
+        [self.targetButton.heightAnchor constraintEqualToConstant:44]
     ]];
 }
 
-- (void)bundleIdentifierChanged {
-    // Confirmation applies only to the identifier the user actually checked.
-    self.installedSwitch.on = NO;
-}
-
 - (void)runTest {
-    [self.view endEditing:YES];
-    NSString *target = [self.bundleField.text stringByTrimmingCharactersInSet:
-                        NSCharacterSet.whitespaceAndNewlineCharacterSet];
-    if (target.length == 0) {
-        target = @"net.whatsapp.WhatsApp";
-        self.bundleField.text = target;
-    }
-
     NSString *missing = @"cz.kolbi.appenumguard.missing.7f0c2d3e";
-    int targetResult = QueryBundleIdentifier(target);
+    int targetResult = QueryBundleIdentifier(self.selectedBundleIdentifier);
     int missingResult = QueryBundleIdentifier(missing);
 
     if (targetResult == INT_MIN || missingResult == INT_MIN) {
@@ -142,11 +143,6 @@ static int QueryBundleIdentifier(NSString *bundleIdentifier) {
             @"TARGET:  %d\nMISSING: %d\n\nINCONCLUSIVE", targetResult, missingResult];
         self.resultLabel.textColor = UIColor.systemOrangeColor;
     }
-}
-
-- (BOOL)textFieldShouldReturn:(UITextField *)textField {
-    [self runTest];
-    return YES;
 }
 
 @end
