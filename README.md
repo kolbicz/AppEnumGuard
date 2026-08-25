@@ -74,8 +74,8 @@ AppEnumGuard into their processes.
 
 Release 1.2 can be built for either bootstrap:
 
-- `cz.kolbi.appenumguard_1.2_iphoneos-arm64.deb` — conventional rootless tweak
-- `cz.kolbi.appenumguard_1.2_iphoneos-arm64e.deb` — rootHide tweak
+- `AppEnumGuard_1.2_rootless_iphoneos-arm64.deb` — conventional rootless tweak
+- `AppEnumGuard_1.2_roothide_iphoneos-arm64e.deb` — rootHide tweak
 - `AppEnumGuardTester_1.2_sandboxed.ipa` — sandboxed verification app with icon
 
 ## Install and verify
