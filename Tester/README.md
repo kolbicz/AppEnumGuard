@@ -9,3 +9,6 @@ interpretation of the results.
 
 The application icon is supplied in the standard iPhone and iPad sizes by the
 build script, with the 1024-pixel source artwork retained under `Resources`.
+The three selectable app icons are App Store artwork downloaded from Apple's
+public lookup service and bundled locally so the tester does not require a
+network connection.

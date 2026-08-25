@@ -28,6 +28,7 @@ CLANG_MODULE_CACHE_PATH="$module_cache" xcrun --sdk iphoneos clang \
 
 cp "$repo_dir/Tester/Resources/Info.plist" "$app_dir/Info.plist"
 cp "$repo_dir"/Tester/Resources/AppIcon-*.png "$app_dir/"
+cp "$repo_dir"/Tester/Resources/AppChoice-*.png "$app_dir/"
 codesign --force --sign - --timestamp=none "$app_dir"
 
 ipa="$output_dir/AppEnumGuardTester_1.2_sandboxed.ipa"

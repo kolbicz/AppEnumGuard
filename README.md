@@ -84,10 +84,7 @@ Release 1.2 can be built for either bootstrap:
 2. Install the tester IPA using a normal developer/sideloading signature.
 3. Leave AppEnumGuard injection disabled for **AppEnum Test**; v1.1 protects it
    from SpringBoard.
-4. Select WhatsApp, YouTube, or Spotify from the menu; choose one you know is
-   installed.
-5. Enable **I confirm this app is installed** only after verifying that the
-   target really is present, then tap **Run comparison**.
+4. Tap the WhatsApp, YouTube, or Spotify icon for an app you know is installed.
 
 Expected results with the selected target installed:
 
@@ -96,9 +93,9 @@ Expected results with the selected target installed:
 | Tweak absent | 9 | 7 | Red / FAIL |
 | Tweak active | 7 | 7 | Green / PASS |
 
-If the target has not been confirmed installed, `7 / 7` is reported as
-inconclusive: those values alone cannot distinguish a working mitigation from a
-target that simply does not exist.
+The tester reports green when the selected app is not detectable and red when
+it is detectable. Select only an app you know is installed: `7 / 7` alone
+cannot distinguish a working mitigation from a target that does not exist.
 
 The device test reproduced both states with tester injection disabled:
 uninstalling the tweak produced the red `9 / 7` result, while installing v1.1

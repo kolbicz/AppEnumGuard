@@ -22,125 +22,156 @@ static int QueryBundleIdentifier(NSString *bundleIdentifier) {
     return launchFunction(bundleIdentifier, nil, nil, nil, NO);
 }
 
+static UIImage *ScaledImageNamed(NSString *name, CGSize size) {
+    UIImage *source = [UIImage imageNamed:name];
+    if (source == nil) return nil;
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:size];
+    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        [source drawInRect:(CGRect){ .origin = CGPointZero, .size = size }];
+    }];
+}
+
 @interface TestViewController : UIViewController
-@property(nonatomic, copy) NSString *selectedBundleIdentifier;
-@property(nonatomic, strong) UIButton *targetButton;
-@property(nonatomic, strong) UISwitch *installedSwitch;
+@property(nonatomic, strong) NSArray<UIButton *> *appButtons;
 @property(nonatomic, strong) UILabel *resultLabel;
 @end
 
 @implementation TestViewController
+
+- (UIButton *)appButtonWithName:(NSString *)name icon:(NSString *)icon tag:(NSInteger)tag {
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    button.tag = tag;
+    button.translatesAutoresizingMaskIntoConstraints = NO;
+    button.layer.cornerRadius = 16;
+    button.layer.borderWidth = 1;
+    button.layer.borderColor = UIColor.separatorColor.CGColor;
+    button.backgroundColor = UIColor.secondarySystemBackgroundColor;
+    button.accessibilityLabel = [NSString stringWithFormat:@"Test %@", name];
+
+    UIButtonConfiguration *configuration = [UIButtonConfiguration plainButtonConfiguration];
+    configuration.title = name;
+    configuration.image = ScaledImageNamed(icon, CGSizeMake(68, 68));
+    configuration.imagePlacement = NSDirectionalRectEdgeTop;
+    configuration.imagePadding = 8;
+    configuration.baseForegroundColor = UIColor.labelColor;
+    configuration.titleTextAttributesTransformer =
+        ^NSDictionary<NSAttributedStringKey, id> *(NSDictionary<NSAttributedStringKey, id> *attributes) {
+            NSMutableDictionary *updated = [attributes mutableCopy];
+            updated[NSFontAttributeName] = [UIFont systemFontOfSize:15 weight:UIFontWeightSemibold];
+            return updated;
+        };
+    button.configuration = configuration;
+    [button addTarget:self action:@selector(testSelectedApp:) forControlEvents:UIControlEventTouchUpInside];
+    return button;
+}
 
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.view.backgroundColor = UIColor.systemBackgroundColor;
 
     UILabel *title = [UILabel new];
-    title.translatesAutoresizingMaskIntoConstraints = NO;
     title.text = @"CVE-2025-31207 Test";
     title.font = [UIFont boldSystemFontOfSize:25];
     title.textAlignment = NSTextAlignmentCenter;
 
     UILabel *instructions = [UILabel new];
-    instructions.translatesAutoresizingMaskIntoConstraints = NO;
     instructions.numberOfLines = 0;
     instructions.textAlignment = NSTextAlignmentCenter;
-    instructions.text = @"Select an app you know is installed:\n9 / 7 = vulnerable\n7 / 7 = tweak working";
+    instructions.text = @"Tap an app that is installed on this device.";
 
-    self.selectedBundleIdentifier = @"net.whatsapp.WhatsApp";
-    self.targetButton = [UIButton buttonWithType:UIButtonTypeSystem];
-    self.targetButton.translatesAutoresizingMaskIntoConstraints = NO;
-    self.targetButton.showsMenuAsPrimaryAction = YES;
-    [self.targetButton setTitle:@"WhatsApp ▾" forState:UIControlStateNormal];
-    self.targetButton.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];
+    UIButton *whatsApp = [self appButtonWithName:@"WhatsApp"
+                                             icon:@"AppChoice-WhatsApp"
+                                              tag:0];
+    UIButton *youTube = [self appButtonWithName:@"YouTube"
+                                            icon:@"AppChoice-YouTube"
+                                             tag:1];
+    UIButton *spotify = [self appButtonWithName:@"Spotify"
+                                            icon:@"AppChoice-Spotify"
+                                             tag:2];
+    self.appButtons = @[whatsApp, youTube, spotify];
 
-    __weak typeof(self) weakSelf = self;
-    UIAction *(^targetAction)(NSString *, NSString *) = ^UIAction *(NSString *name,
-                                                                    NSString *bundleIdentifier) {
-        return [UIAction actionWithTitle:name image:nil identifier:nil handler:^(__kindof UIAction *action) {
-            TestViewController *strongSelf = weakSelf;
-            strongSelf.selectedBundleIdentifier = bundleIdentifier;
-            [strongSelf.targetButton setTitle:[name stringByAppendingString:@" ▾"]
-                                      forState:UIControlStateNormal];
-            strongSelf.installedSwitch.on = NO;
-            strongSelf.resultLabel.text = @"Ready";
-            strongSelf.resultLabel.textColor = UIColor.labelColor;
-        }];
-    };
-    self.targetButton.menu = [UIMenu menuWithTitle:@"Test installed app" children:@[
-        targetAction(@"WhatsApp", @"net.whatsapp.WhatsApp"),
-        targetAction(@"YouTube", @"com.google.ios.youtube"),
-        targetAction(@"Spotify", @"com.spotify.client")
-    ]];
-
-    UILabel *installedLabel = [UILabel new];
-    installedLabel.text = @"I confirm this app is installed";
-    installedLabel.font = [UIFont systemFontOfSize:16];
-
-    self.installedSwitch = [UISwitch new];
-    self.installedSwitch.accessibilityLabel = installedLabel.text;
-
-    UIStackView *confirmation = [[UIStackView alloc] initWithArrangedSubviews:@[
-        installedLabel, self.installedSwitch
-    ]];
-    confirmation.axis = UILayoutConstraintAxisHorizontal;
-    confirmation.alignment = UIStackViewAlignmentCenter;
-    confirmation.distribution = UIStackViewDistributionEqualSpacing;
-
-    UIButton *testButton = [UIButton buttonWithType:UIButtonTypeSystem];
-    testButton.translatesAutoresizingMaskIntoConstraints = NO;
-    [testButton setTitle:@"Run comparison" forState:UIControlStateNormal];
-    testButton.titleLabel.font = [UIFont boldSystemFontOfSize:18];
-    [testButton addTarget:self action:@selector(runTest) forControlEvents:UIControlEventTouchUpInside];
+    UIStackView *choices = [[UIStackView alloc] initWithArrangedSubviews:self.appButtons];
+    choices.axis = UILayoutConstraintAxisHorizontal;
+    choices.alignment = UIStackViewAlignmentFill;
+    choices.distribution = UIStackViewDistributionFillEqually;
+    choices.spacing = 10;
 
     self.resultLabel = [UILabel new];
-    self.resultLabel.translatesAutoresizingMaskIntoConstraints = NO;
     self.resultLabel.numberOfLines = 0;
     self.resultLabel.textAlignment = NSTextAlignmentCenter;
-    self.resultLabel.font = [UIFont monospacedSystemFontOfSize:17 weight:UIFontWeightRegular];
-    self.resultLabel.text = @"Ready";
+    self.resultLabel.font = [UIFont monospacedSystemFontOfSize:17 weight:UIFontWeightSemibold];
+    self.resultLabel.text = @"Select an app to begin";
 
-    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[
-        title, instructions, self.targetButton, confirmation, testButton, self.resultLabel
+    UIStackView *content = [[UIStackView alloc] initWithArrangedSubviews:@[
+        title, instructions, choices, self.resultLabel
     ]];
-    stack.translatesAutoresizingMaskIntoConstraints = NO;
-    stack.axis = UILayoutConstraintAxisVertical;
-    stack.spacing = 20;
-    [self.view addSubview:stack];
+    content.translatesAutoresizingMaskIntoConstraints = NO;
+    content.axis = UILayoutConstraintAxisVertical;
+    content.spacing = 18;
+
+    UIScrollView *scrollView = [UIScrollView new];
+    scrollView.translatesAutoresizingMaskIntoConstraints = NO;
+    scrollView.alwaysBounceVertical = NO;
+    [scrollView addSubview:content];
+    [self.view addSubview:scrollView];
 
     UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
     [NSLayoutConstraint activateConstraints:@[
-        [stack.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:24],
-        [stack.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor constant:-24],
-        [stack.centerYAnchor constraintEqualToAnchor:safe.centerYAnchor],
-        [self.targetButton.heightAnchor constraintEqualToConstant:44]
+        [scrollView.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor],
+        [scrollView.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor],
+        [scrollView.topAnchor constraintEqualToAnchor:safe.topAnchor],
+        [scrollView.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor],
+
+        [content.leadingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.leadingAnchor constant:16],
+        [content.trailingAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.trailingAnchor constant:-16],
+        [content.topAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.topAnchor constant:16],
+        [content.bottomAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.bottomAnchor constant:-16],
+        [content.widthAnchor constraintEqualToAnchor:scrollView.frameLayoutGuide.widthAnchor constant:-32],
+        [choices.heightAnchor constraintEqualToConstant:116]
     ]];
 }
 
-- (void)runTest {
-    NSString *missing = @"cz.kolbi.appenumguard.missing.7f0c2d3e";
-    int targetResult = QueryBundleIdentifier(self.selectedBundleIdentifier);
-    int missingResult = QueryBundleIdentifier(missing);
+- (void)testSelectedApp:(UIButton *)sender {
+    static NSArray<NSString *> *names;
+    static NSArray<NSString *> *bundleIdentifiers;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        names = @[@"WhatsApp", @"YouTube", @"Spotify"];
+        bundleIdentifiers = @[@"net.whatsapp.WhatsApp",
+                              @"com.google.ios.youtube",
+                              @"com.spotify.client"];
+    });
+
+    for (UIButton *button in self.appButtons) {
+        BOOL selected = button == sender;
+        button.layer.borderWidth = selected ? 2 : 1;
+        button.layer.borderColor = selected ? UIColor.systemBlueColor.CGColor
+                                            : UIColor.separatorColor.CGColor;
+        button.backgroundColor = selected
+            ? [UIColor.systemBlueColor colorWithAlphaComponent:0.12]
+            : UIColor.secondarySystemBackgroundColor;
+    }
+
+    NSString *name = names[sender.tag];
+    int targetResult = QueryBundleIdentifier(bundleIdentifiers[sender.tag]);
+    int missingResult = QueryBundleIdentifier(@"cz.kolbi.appenumguard.missing.7f0c2d3e");
 
     if (targetResult == INT_MIN || missingResult == INT_MIN) {
         self.resultLabel.text = @"ERROR\nSpringBoardServices symbol unavailable";
         self.resultLabel.textColor = UIColor.systemOrangeColor;
-    } else if (targetResult == 7 && missingResult == 7 && self.installedSwitch.isOn) {
-        self.resultLabel.text = [NSString stringWithFormat:
-            @"TARGET:  %d\nMISSING: %d\n\nPASS — no distinction", targetResult, missingResult];
-        self.resultLabel.textColor = UIColor.systemGreenColor;
     } else if (targetResult == 7 && missingResult == 7) {
         self.resultLabel.text = [NSString stringWithFormat:
-            @"TARGET:  %d\nMISSING: %d\n\nINCONCLUSIVE — target not confirmed installed",
-            targetResult, missingResult];
-        self.resultLabel.textColor = UIColor.systemOrangeColor;
+            @"PASS\n%@ was not detected\nTARGET: %d  MISSING: %d",
+            name, targetResult, missingResult];
+        self.resultLabel.textColor = UIColor.systemGreenColor;
     } else if (targetResult == 9 && missingResult == 7) {
         self.resultLabel.text = [NSString stringWithFormat:
-            @"TARGET:  %d\nMISSING: %d\n\nFAIL — installed app leaked", targetResult, missingResult];
+            @"FAIL\n%@ was detected\nTARGET: %d  MISSING: %d",
+            name, targetResult, missingResult];
         self.resultLabel.textColor = UIColor.systemRedColor;
     } else {
         self.resultLabel.text = [NSString stringWithFormat:
-            @"TARGET:  %d\nMISSING: %d\n\nINCONCLUSIVE", targetResult, missingResult];
+            @"INCONCLUSIVE\nTARGET: %d  MISSING: %d", targetResult, missingResult];
         self.resultLabel.textColor = UIColor.systemOrangeColor;
     }
 }
@@ -150,7 +181,6 @@ static int QueryBundleIdentifier(NSString *bundleIdentifier) {
 @interface AppDelegate : UIResponder <UIApplicationDelegate>
 @property(nonatomic, strong) UIWindow *window;
 @end
-
 
 @implementation AppDelegate
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
