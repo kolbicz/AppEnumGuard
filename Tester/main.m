@@ -117,7 +117,7 @@ static int QueryBundleIdentifier(NSString *bundleIdentifier) {
         self.bundleField.text = target;
     }
 
-    NSString *missing = @"kolbi.cz.appenumguard.missing.7f0c2d3e";
+    NSString *missing = @"cz.kolbi.appenumguard.missing.7f0c2d3e";
     int targetResult = QueryBundleIdentifier(target);
     int missingResult = QueryBundleIdentifier(missing);
 
