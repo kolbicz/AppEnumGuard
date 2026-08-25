@@ -1,8 +1,8 @@
 # AppEnumGuard
 
-AppEnumGuard is a defensive rootHide tweak for the installed-application
-enumeration side channel tracked as **CVE-2025-31207**. It is designed for the
-**Relaxin jailbreak on iOS 17.0–17.3.1**, using Relaxin's rootHide architecture.
+AppEnumGuard is a defensive tweak for the installed-application enumeration
+side channel tracked as **CVE-2025-31207**. It supports conventional rootless
+and rootHide jailbreak environments on **iOS 15.0–18.4.1**.
 The repository also contains a normal sandboxed iOS test application that
 demonstrates the vulnerable result and verifies the mitigation.
 
@@ -17,22 +17,25 @@ including banking, messaging, security, sideloading, and jailbreak-related apps.
 
 Apple describes the issue as a logic problem that could let an application
 enumerate installed apps. Apple corrected it with improved checks in iOS and
-iPadOS 18.5. Consequently, iOS 17.0–17.3.1 remains affected at the OS level.
+iPadOS 18.5. Consequently, systems earlier than iOS 18.5 remain affected at the
+OS level.
 
 ## Compatibility
 
 | Component | Supported target |
 |---|---|
-| iOS | 17.0–17.3.1 |
-| Jailbreak | Relaxin |
-| Bootstrap/package architecture | rootHide / `iphoneos-arm64e` |
-| Device architecture | arm64e; tweak binary contains an arm64e slice only |
-| Package | Install the rootHide `.deb`, not a conventional rootless build |
+| iOS | 15.0–18.4.1 |
+| Jailbreak | Any conventional rootless or rootHide jailbreak environment |
+| Bootstrap/package architecture | rootless / `iphoneos-arm64`; rootHide / `iphoneos-arm64e` |
+| Device architecture | arm64 and arm64e (rootless); arm64e (rootHide) |
+| Package | Install the package matching the device's bootstrap |
 
-Relaxin uses the rootHide bootstrap/package architecture, so AppEnumGuard is
-built with rootHide Theos and contains rootHide `.jbroot` loader paths. The
-package declares `firmware (>= 17.0)` and `firmware (<< 17.4)`, matching the
-supported Relaxin range of 17.0–17.3.1.
+The default build uses conventional rootless Theos and includes arm64 and
+arm64e slices. The rootHide variant is built with rootHide Theos and contains
+the required rootHide `.jbroot` loader paths. Both packages declare
+`firmware (>= 15.0)` and
+`firmware (<< 18.5)`: the mitigation is unnecessary on iOS 18.5 and newer,
+where Apple fixed CVE-2025-31207.
 
 The SpringBoard-side v1.1 tweak and sandboxed tester were verified together on
 iOS 17.3.1 build 21D61 with injection disabled for the tester. The tester
@@ -69,14 +72,15 @@ AppEnumGuard into their processes.
 
 ## Release downloads
 
-Each GitHub release contains both installable artifacts:
+Release 1.2 can be built for either bootstrap:
 
-- `AppEnumGuard_1.1.1_roothide_iphoneos-arm64e.deb` — rootHide tweak
-- `AppEnumGuardTester_1.1.0_sandboxed.ipa` — sandboxed verification app
+- `cz.kolbi.appenumguard_1.2_iphoneos-arm64.deb` — conventional rootless tweak
+- `cz.kolbi.appenumguard_1.2_iphoneos-arm64e.deb` — rootHide tweak
+- `AppEnumGuardTester_1.2_sandboxed.ipa` — sandboxed verification app with icon
 
 ## Install and verify
 
-1. Install the rootHide `.deb` and respring.
+1. Install the `.deb` matching the rootless or rootHide bootstrap and respring.
 2. Install the tester IPA using a normal developer/sideloading signature.
 3. Leave AppEnumGuard injection disabled for **AppEnum Test**; v1.1 protects it
    from SpringBoard.
@@ -97,7 +101,15 @@ produced the green `7 / 7` result.
 
 ## Build the tweak
 
-Install [rootHide Theos](https://github.com/roothide/Developer), then run:
+With standard Theos, the default build is conventional rootless:
+
+```sh
+cd Tweak
+make clean package FINALPACKAGE=1
+```
+
+For rootHide, install [rootHide Theos](https://github.com/roothide/Developer)
+and run:
 
 ```sh
 cd Tweak
@@ -125,8 +137,9 @@ is specifically intended to run from a normal application sandbox.
   primitive, not Apple's complete FrontBoard patch.
 - Version 1.1 does not require injection into protected applications. Disabling
   injection globally or for SpringBoard itself will disable the mitigation.
-- The server-side implementation is confirmed on iOS 17.3.1 build 21D61. The
-  package targets 17.0–17.3.1 using the same runtime-validated selector.
+- The server-side implementation is confirmed on iOS 17.3.1 build 21D61. On
+  other supported versions, the tweak installs its hook only when the private
+  selector has the expected runtime-validated ABI.
 - A `7 / 7` test is meaningful only when the target application is known to be
   installed.
 - The tester intentionally calls an undocumented private API and is not suitable

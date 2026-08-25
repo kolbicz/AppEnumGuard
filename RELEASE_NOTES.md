@@ -1,31 +1,30 @@
-# AppEnumGuard 1.1.1
+# AppEnumGuard 1.2
 
-Metadata maintenance release of the SpringBoard-side CVE-2025-31207 mitigation.
+Rootless compatibility and corrected vulnerable-version range.
 
 ## Changes
 
-- Changed the Debian package identifier to `cz.kolbi.appenumguard`.
-- Changed the package author and maintainer to `Kolbicz`.
-- Added `Conflicts`, `Replaces`, and `Provides` metadata for the old
-  `com.christoph.appenumerationfix` identifier so package managers do not retain
-  both versions.
-- The tested SpringBoard-side mitigation code is unchanged from 1.1.0.
+* Added a conventional rootless build with arm64 and arm64e slices.
+* Supports any rootHide jailbreak environment through an explicit arm64e
+  rootHide package; no jailbreak-specific integration is required.
+* Changed the package firmware range to iOS 15.0 through 18.4.1. Apple fixed
+  CVE-2025-31207 in iOS 18.5, so the package cannot be installed there or on a
+  later release.
+* Added a polished application icon to the sandboxed tester and included all
+  required iPhone and iPad icon sizes in its IPA.
+* The SpringBoard-side mitigation remains unchanged and continues to validate
+  the private method ABI before installing the hook.
 
-## Compatibility
+## Assets
 
-- iOS 17.0–17.3.1
-- Relaxin jailbreak with rootHide bootstrap
-- arm64e devices
-- Confirmed on iOS 17.3.1 build 21D61
-
-## Included assets
-
-- `AppEnumGuard_1.1.1_roothide_iphoneos-arm64e.deb`
-- `AppEnumGuardTester_1.1.0_sandboxed.ipa`
+* `cz.kolbi.appenumguard_1.2_iphoneos-arm64.deb` — conventional rootless
+* `cz.kolbi.appenumguard_1.2_iphoneos-arm64e.deb` — rootHide
+* `AppEnumGuardTester_1.2_sandboxed.ipa` — sandboxed tester
 
 ## SHA-256
 
 ```text
-577e778ac3e2d6cc8bb5b4aad3abecb7939d77fa4c31bbd43a127744f61b51e7  AppEnumGuard_1.1.1_roothide_iphoneos-arm64e.deb
-b19c8d0acc1191c903ab25e601f1f0e2cf69d1dc0f9a4f70b9736f5c019e3522  AppEnumGuardTester_1.1.0_sandboxed.ipa
+4311e85e0a0a7c39d78b672c0a7f4a317a7b57198fb51c8f1d5735da7fb79433  cz.kolbi.appenumguard_1.2_iphoneos-arm64.deb
+61309b8802910e2939ca5d76c15895d1f9bc79e97804f44525556ede088c2611  cz.kolbi.appenumguard_1.2_iphoneos-arm64e.deb
+c9319d2025d84792b89219446528e3297af6ec06a4d2e9fe85392629487a6bd5  AppEnumGuardTester_1.2_sandboxed.ipa
 ```

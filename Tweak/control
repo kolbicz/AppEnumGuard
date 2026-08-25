@@ -1,12 +1,12 @@
 Package: cz.kolbi.appenumguard
 Name: AppEnumGuard
-Version: 1.1.1
+Version: 1.2
 Architecture: iphoneos-arm64
-Description: SpringBoard-side mitigation for CVE-2025-31207 on iOS 17.0-17.3.1 with Relaxin/rootHide.
+Description: SpringBoard-side mitigation for CVE-2025-31207 on rootless and rootHide jailbreaks.
 Maintainer: Kolbicz
 Author: Kolbicz
 Section: Tweaks
-Depends: firmware (>= 17.0), firmware (<< 17.4)
+Depends: firmware (>= 15.0), firmware (<< 18.5)
 Conflicts: com.christoph.appenumerationfix
 Replaces: com.christoph.appenumerationfix
 Provides: com.christoph.appenumerationfix

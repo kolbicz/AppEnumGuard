@@ -1,6 +1,13 @@
-ARCHS := arm64e
 TARGET := iphone:clang:latest:15.0
-THEOS_PACKAGE_SCHEME ?= roothide
+THEOS_PACKAGE_SCHEME ?= rootless
+
+# rootHide supports arm64e devices only. Conventional rootless bootstraps also
+# run on arm64 devices, so produce a universal rootless tweak by default.
+ifeq ($(THEOS_PACKAGE_SCHEME),roothide)
+ARCHS := arm64e
+else
+ARCHS := arm64 arm64e
+endif
 
 include $(THEOS)/makefiles/common.mk
 
