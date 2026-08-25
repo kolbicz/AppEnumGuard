@@ -86,7 +86,8 @@ Release 1.2 can be built for either bootstrap:
    from SpringBoard.
 4. Install WhatsApp, or enter the bundle identifier of another known installed
    application.
-5. Tap **Run comparison**.
+5. Enable **I confirm this app is installed** only after verifying that the
+   target really is present, then tap **Run comparison**.
 
 Expected results with WhatsApp installed:
 
@@ -94,6 +95,10 @@ Expected results with WhatsApp installed:
 |---|---:|---:|---|
 | Tweak absent | 9 | 7 | Red / FAIL |
 | Tweak active | 7 | 7 | Green / PASS |
+
+If the target has not been confirmed installed, `7 / 7` is reported as
+inconclusive: those values alone cannot distinguish a working mitigation from a
+target that simply does not exist.
 
 The device test reproduced both states with tester injection disabled:
 uninstalling the tweak produced the red `9 / 7` result, while installing v1.1

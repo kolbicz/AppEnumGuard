@@ -12,6 +12,8 @@ Rootless compatibility and corrected vulnerable-version range.
   later release.
 * Added a polished application icon to the sandboxed tester and included all
   required iPhone and iPad icon sizes in its IPA.
+* Fixed a tester false positive: `7 / 7` is now inconclusive unless the user
+  explicitly confirms that the target application is installed.
 * The SpringBoard-side mitigation remains unchanged and continues to validate
   the private method ABI before installing the hook.
 
@@ -26,5 +28,5 @@ Rootless compatibility and corrected vulnerable-version range.
 ```text
 4311e85e0a0a7c39d78b672c0a7f4a317a7b57198fb51c8f1d5735da7fb79433  AppEnumGuard_1.2_rootless_iphoneos-arm64.deb
 61309b8802910e2939ca5d76c15895d1f9bc79e97804f44525556ede088c2611  AppEnumGuard_1.2_roothide_iphoneos-arm64e.deb
-c9319d2025d84792b89219446528e3297af6ec06a4d2e9fe85392629487a6bd5  AppEnumGuardTester_1.2_sandboxed.ipa
+a101d39b2971a13559b691b6f5650368a93eeaf11f9fae78e31cbce3cdbb843a  AppEnumGuardTester_1.2_sandboxed.ipa
 ```

@@ -24,6 +24,7 @@ static int QueryBundleIdentifier(NSString *bundleIdentifier) {
 
 @interface TestViewController : UIViewController <UITextFieldDelegate>
 @property(nonatomic, strong) UITextField *bundleField;
+@property(nonatomic, strong) UISwitch *installedSwitch;
 @property(nonatomic, strong) UILabel *resultLabel;
 @end
 
@@ -54,6 +55,23 @@ static int QueryBundleIdentifier(NSString *bundleIdentifier) {
     self.bundleField.placeholder = @"Bundle identifier";
     self.bundleField.text = @"net.whatsapp.WhatsApp";
     self.bundleField.delegate = self;
+    [self.bundleField addTarget:self
+                         action:@selector(bundleIdentifierChanged)
+               forControlEvents:UIControlEventEditingChanged];
+
+    UILabel *installedLabel = [UILabel new];
+    installedLabel.text = @"I confirm this app is installed";
+    installedLabel.font = [UIFont systemFontOfSize:16];
+
+    self.installedSwitch = [UISwitch new];
+    self.installedSwitch.accessibilityLabel = installedLabel.text;
+
+    UIStackView *confirmation = [[UIStackView alloc] initWithArrangedSubviews:@[
+        installedLabel, self.installedSwitch
+    ]];
+    confirmation.axis = UILayoutConstraintAxisHorizontal;
+    confirmation.alignment = UIStackViewAlignmentCenter;
+    confirmation.distribution = UIStackViewDistributionEqualSpacing;
 
     UIButton *testButton = [UIButton buttonWithType:UIButtonTypeSystem];
     testButton.translatesAutoresizingMaskIntoConstraints = NO;
@@ -69,7 +87,7 @@ static int QueryBundleIdentifier(NSString *bundleIdentifier) {
     self.resultLabel.text = @"Ready";
 
     UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[
-        title, instructions, self.bundleField, testButton, self.resultLabel
+        title, instructions, self.bundleField, confirmation, testButton, self.resultLabel
     ]];
     stack.translatesAutoresizingMaskIntoConstraints = NO;
     stack.axis = UILayoutConstraintAxisVertical;
@@ -83,6 +101,11 @@ static int QueryBundleIdentifier(NSString *bundleIdentifier) {
         [stack.centerYAnchor constraintEqualToAnchor:safe.centerYAnchor],
         [self.bundleField.heightAnchor constraintEqualToConstant:44]
     ]];
+}
+
+- (void)bundleIdentifierChanged {
+    // Confirmation applies only to the identifier the user actually checked.
+    self.installedSwitch.on = NO;
 }
 
 - (void)runTest {
@@ -101,10 +124,15 @@ static int QueryBundleIdentifier(NSString *bundleIdentifier) {
     if (targetResult == INT_MIN || missingResult == INT_MIN) {
         self.resultLabel.text = @"ERROR\nSpringBoardServices symbol unavailable";
         self.resultLabel.textColor = UIColor.systemOrangeColor;
-    } else if (targetResult == 7 && missingResult == 7) {
+    } else if (targetResult == 7 && missingResult == 7 && self.installedSwitch.isOn) {
         self.resultLabel.text = [NSString stringWithFormat:
             @"TARGET:  %d\nMISSING: %d\n\nPASS — no distinction", targetResult, missingResult];
         self.resultLabel.textColor = UIColor.systemGreenColor;
+    } else if (targetResult == 7 && missingResult == 7) {
+        self.resultLabel.text = [NSString stringWithFormat:
+            @"TARGET:  %d\nMISSING: %d\n\nINCONCLUSIVE — target not confirmed installed",
+            targetResult, missingResult];
+        self.resultLabel.textColor = UIColor.systemOrangeColor;
     } else if (targetResult == 9 && missingResult == 7) {
         self.resultLabel.text = [NSString stringWithFormat:
             @"TARGET:  %d\nMISSING: %d\n\nFAIL — installed app leaked", targetResult, missingResult];
