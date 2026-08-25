@@ -1,4 +1,4 @@
-Package: cz.kolbi.appenumguard
+Package: kolbi.cz.appenumguard
 Name: AppEnumGuard
 Version: 1.2
 Architecture: iphoneos-arm64
@@ -7,6 +7,6 @@ Maintainer: Kolbicz
 Author: Kolbicz
 Section: Tweaks
 Depends: firmware (>= 15.0), firmware (<< 18.5)
-Conflicts: com.christoph.appenumerationfix
-Replaces: com.christoph.appenumerationfix
-Provides: com.christoph.appenumerationfix
+Conflicts: cz.kolbi.appenumguard, com.christoph.appenumerationfix
+Replaces: cz.kolbi.appenumguard, com.christoph.appenumerationfix
+Provides: cz.kolbi.appenumguard, com.christoph.appenumerationfix
