@@ -19,6 +19,8 @@ Rootless compatibility and corrected vulnerable-version range.
 * Normalized Spotify, Dopamine, and Reddit selector artwork to the same flat
   visual style as the other choices.
 * Added Dopamine, TrollStore, and Reddit to the tester's icon grid.
+* Red results now state that AppEnumGuard is not installed. Added an in-app
+  project description and clickable GitHub link.
 * Standardized the tweak and tester identifiers under the reverse-domain
   `cz.kolbi` namespace. Package replacement metadata handles the briefly
   published `kolbi.cz.appenumguard` identifier and the original
@@ -37,5 +39,5 @@ Rootless compatibility and corrected vulnerable-version range.
 ```text
 f416d9b7db95c566312f65d590a9a919124dd195d6fe8d2118287b11a76f34da  AppEnumGuard_1.2_rootless_iphoneos-arm64.deb
 677d5c336a3d5ffab42c475677af85b53531133745d1e4345586aa9fef0c17e8  AppEnumGuard_1.2_roothide_iphoneos-arm64e.deb
-e60854daec5be7e1983af45bc83f6cfc18dcf77e5e6a9d2165fa2cb042326df5  AppEnumGuardTester_1.2_sandboxed.ipa
+2416d0b6bffe71bf61a15b639a1db3d689cab0e001c6613915a65e8ee51ddbdb  AppEnumGuardTester_1.2_sandboxed.ipa
 ```

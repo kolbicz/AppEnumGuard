@@ -124,8 +124,23 @@ static UIImage *ScaledImageNamed(NSString *name, CGSize size) {
     self.resultLabel.font = [UIFont monospacedSystemFontOfSize:17 weight:UIFontWeightSemibold];
     self.resultLabel.text = @"Select an app to begin";
 
+    UILabel *projectDescription = [UILabel new];
+    projectDescription.numberOfLines = 0;
+    projectDescription.textAlignment = NSTextAlignmentCenter;
+    projectDescription.font = [UIFont systemFontOfSize:13];
+    projectDescription.textColor = UIColor.secondaryLabelColor;
+    projectDescription.text = @"AppEnumGuard mitigates CVE-2025-31207, which lets sandboxed apps detect other installed applications on vulnerable iOS versions.";
+
+    UIButton *projectLink = [UIButton buttonWithType:UIButtonTypeSystem];
+    [projectLink setTitle:@"github.com/kolbicz/AppEnumGuard ↗" forState:UIControlStateNormal];
+    projectLink.titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold];
+    projectLink.accessibilityHint = @"Opens the AppEnumGuard project page";
+    [projectLink addTarget:self
+                    action:@selector(openProjectPage)
+          forControlEvents:UIControlEventTouchUpInside];
+
     UIStackView *content = [[UIStackView alloc] initWithArrangedSubviews:@[
-        title, instructions, choiceGrid, self.resultLabel
+        title, instructions, choiceGrid, self.resultLabel, projectDescription, projectLink
     ]];
     content.translatesAutoresizingMaskIntoConstraints = NO;
     content.axis = UILayoutConstraintAxisVertical;
@@ -192,13 +207,20 @@ static UIImage *ScaledImageNamed(NSString *name, CGSize size) {
         self.resultLabel.textColor = UIColor.systemGreenColor;
     } else if (targetResult == 9 && missingResult == 7) {
         self.resultLabel.text = [NSString stringWithFormat:
-            @"FAIL\n%@ was detected\nTARGET: %d  MISSING: %d",
+            @"FAIL\nAppEnumGuard is not installed\n%@ was detected\nTARGET: %d  MISSING: %d",
             name, targetResult, missingResult];
         self.resultLabel.textColor = UIColor.systemRedColor;
     } else {
         self.resultLabel.text = [NSString stringWithFormat:
             @"INCONCLUSIVE\nTARGET: %d  MISSING: %d", targetResult, missingResult];
         self.resultLabel.textColor = UIColor.systemOrangeColor;
+    }
+}
+
+- (void)openProjectPage {
+    NSURL *url = [NSURL URLWithString:@"https://github.com/kolbicz/AppEnumGuard"];
+    if (url != nil) {
+        [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
     }
 }
 

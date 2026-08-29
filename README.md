@@ -95,8 +95,12 @@ Expected results with the selected target installed:
 | Tweak active | 7 | 7 | Green / PASS |
 
 The tester reports green when the selected app is not detectable and red when
-it is detectable. Select only an app you know is installed: `7 / 7` alone
+it is detectable; a red result states that AppEnumGuard is not installed.
+Select only an app you know is installed: `7 / 7` alone
 cannot distinguish a working mitigation from a target that does not exist.
+
+The tester also includes a short project description and a clickable link to
+this GitHub repository.
 
 The device test reproduced both states with tester injection disabled:
 uninstalling the tweak produced the red `9 / 7` result, while installing v1.1
