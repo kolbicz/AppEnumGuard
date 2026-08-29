@@ -16,8 +16,9 @@ Rootless compatibility and corrected vulnerable-version range.
   Spotify. It reports green when the selected app is not detectable and red
   when it is detectable, without a separate confirmation control.
 * Added portrait and landscape rotation with a scrollable adaptive layout.
-* Normalized Spotify's selector artwork to the same flat visual style as the
-  WhatsApp and YouTube choices.
+* Normalized Spotify, Dopamine, and Reddit selector artwork to the same flat
+  visual style as the other choices.
+* Added Dopamine, TrollStore, and Reddit to the tester's icon grid.
 * Standardized the tweak and tester identifiers under the reverse-domain
   `cz.kolbi` namespace. Package replacement metadata handles the briefly
   published `kolbi.cz.appenumguard` identifier and the original
@@ -36,5 +37,5 @@ Rootless compatibility and corrected vulnerable-version range.
 ```text
 f416d9b7db95c566312f65d590a9a919124dd195d6fe8d2118287b11a76f34da  AppEnumGuard_1.2_rootless_iphoneos-arm64.deb
 677d5c336a3d5ffab42c475677af85b53531133745d1e4345586aa9fef0c17e8  AppEnumGuard_1.2_roothide_iphoneos-arm64e.deb
-ac97d3a1c20c1125354a2e53dae987a958ce8229821bafe7670e95f9a306ad07  AppEnumGuardTester_1.2_sandboxed.ipa
+e60854daec5be7e1983af45bc83f6cfc18dcf77e5e6a9d2165fa2cb042326df5  AppEnumGuardTester_1.2_sandboxed.ipa
 ```

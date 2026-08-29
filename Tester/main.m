@@ -88,13 +88,35 @@ static UIImage *ScaledImageNamed(NSString *name, CGSize size) {
     UIButton *spotify = [self appButtonWithName:@"Spotify"
                                             icon:@"AppChoice-Spotify"
                                              tag:2];
-    self.appButtons = @[whatsApp, youTube, spotify];
+    UIButton *dopamine = [self appButtonWithName:@"Dopamine"
+                                             icon:@"AppChoice-Dopamine"
+                                              tag:3];
+    UIButton *trollStore = [self appButtonWithName:@"TrollStore"
+                                               icon:@"AppChoice-TrollStore"
+                                                tag:4];
+    UIButton *reddit = [self appButtonWithName:@"Reddit"
+                                           icon:@"AppChoice-Reddit"
+                                            tag:5];
+    self.appButtons = @[whatsApp, youTube, spotify, dopamine, trollStore, reddit];
 
-    UIStackView *choices = [[UIStackView alloc] initWithArrangedSubviews:self.appButtons];
-    choices.axis = UILayoutConstraintAxisHorizontal;
-    choices.alignment = UIStackViewAlignmentFill;
-    choices.distribution = UIStackViewDistributionFillEqually;
-    choices.spacing = 10;
+    UIStackView *firstRow = [[UIStackView alloc] initWithArrangedSubviews:@[
+        whatsApp, youTube, spotify
+    ]];
+    UIStackView *secondRow = [[UIStackView alloc] initWithArrangedSubviews:@[
+        dopamine, trollStore, reddit
+    ]];
+    for (UIStackView *row in @[firstRow, secondRow]) {
+        row.axis = UILayoutConstraintAxisHorizontal;
+        row.alignment = UIStackViewAlignmentFill;
+        row.distribution = UIStackViewDistributionFillEqually;
+        row.spacing = 10;
+    }
+    UIStackView *choiceGrid = [[UIStackView alloc] initWithArrangedSubviews:@[
+        firstRow, secondRow
+    ]];
+    choiceGrid.axis = UILayoutConstraintAxisVertical;
+    choiceGrid.distribution = UIStackViewDistributionFillEqually;
+    choiceGrid.spacing = 10;
 
     self.resultLabel = [UILabel new];
     self.resultLabel.numberOfLines = 0;
@@ -103,7 +125,7 @@ static UIImage *ScaledImageNamed(NSString *name, CGSize size) {
     self.resultLabel.text = @"Select an app to begin";
 
     UIStackView *content = [[UIStackView alloc] initWithArrangedSubviews:@[
-        title, instructions, choices, self.resultLabel
+        title, instructions, choiceGrid, self.resultLabel
     ]];
     content.translatesAutoresizingMaskIntoConstraints = NO;
     content.axis = UILayoutConstraintAxisVertical;
@@ -127,7 +149,7 @@ static UIImage *ScaledImageNamed(NSString *name, CGSize size) {
         [content.topAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.topAnchor constant:16],
         [content.bottomAnchor constraintEqualToAnchor:scrollView.contentLayoutGuide.bottomAnchor constant:-16],
         [content.widthAnchor constraintEqualToAnchor:scrollView.frameLayoutGuide.widthAnchor constant:-32],
-        [choices.heightAnchor constraintEqualToConstant:116]
+        [choiceGrid.heightAnchor constraintEqualToConstant:242]
     ]];
 }
 
@@ -136,10 +158,14 @@ static UIImage *ScaledImageNamed(NSString *name, CGSize size) {
     static NSArray<NSString *> *bundleIdentifiers;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        names = @[@"WhatsApp", @"YouTube", @"Spotify"];
+        names = @[@"WhatsApp", @"YouTube", @"Spotify",
+                  @"Dopamine", @"TrollStore", @"Reddit"];
         bundleIdentifiers = @[@"net.whatsapp.WhatsApp",
                               @"com.google.ios.youtube",
-                              @"com.spotify.client"];
+                              @"com.spotify.client",
+                              @"com.opa334.Dopamine",
+                              @"com.opa334.TrollStore",
+                              @"com.reddit.Reddit"];
     });
 
     for (UIButton *button in self.appButtons) {

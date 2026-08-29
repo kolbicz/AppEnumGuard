@@ -84,7 +84,8 @@ Release 1.2 can be built for either bootstrap:
 2. Install the tester IPA using a normal developer/sideloading signature.
 3. Leave AppEnumGuard injection disabled for **AppEnum Test**; v1.1 protects it
    from SpringBoard.
-4. Tap the WhatsApp, YouTube, or Spotify icon for an app you know is installed.
+4. Tap the icon for an app you know is installed. Presets are available for
+   WhatsApp, YouTube, Spotify, Dopamine, TrollStore, and Reddit.
 
 Expected results with the selected target installed:
 
