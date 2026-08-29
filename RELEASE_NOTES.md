@@ -23,6 +23,8 @@ Rootless compatibility and corrected vulnerable-version range.
   project description and clickable GitHub link.
 * Simplified result handling: only the known vulnerable `9 / 7` signature is
   red; all other numeric results are green instead of inconclusive.
+* Clarified equal results such as `7 / 7` and `9 / 9` as **PASS — no
+  distinction**, accounting for the native fix behavior observed on iOS 18.5.
 * Standardized the tweak and tester identifiers under the reverse-domain
   `cz.kolbi` namespace. Package replacement metadata handles the briefly
   published `kolbi.cz.appenumguard` identifier and the original
@@ -41,5 +43,5 @@ Rootless compatibility and corrected vulnerable-version range.
 ```text
 f416d9b7db95c566312f65d590a9a919124dd195d6fe8d2118287b11a76f34da  AppEnumGuard_1.2_rootless_iphoneos-arm64.deb
 677d5c336a3d5ffab42c475677af85b53531133745d1e4345586aa9fef0c17e8  AppEnumGuard_1.2_roothide_iphoneos-arm64e.deb
-b46fb3e5b74903270bb659f508b5741107acb71e4de182cad6e65120132b4d6d  AppEnumGuardTester_1.2_sandboxed.ipa
+1e1e8b4ab03d19a685a1a9a3591800f7eed3808d691bea1725554b83d3837d3a  AppEnumGuardTester_1.2_sandboxed.ipa
 ```

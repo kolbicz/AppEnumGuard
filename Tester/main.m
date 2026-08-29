@@ -205,10 +205,15 @@ static UIImage *ScaledImageNamed(NSString *name, CGSize size) {
             @"FAIL\nAppEnumGuard is not installed\n%@ was detected\nTARGET: %d  MISSING: %d",
             name, targetResult, missingResult];
         self.resultLabel.textColor = UIColor.systemRedColor;
+    } else if (targetResult == missingResult) {
+        self.resultLabel.text = [NSString stringWithFormat:
+            @"PASS — no distinction\n%@ cannot be distinguished from a missing app\nTARGET: %d  MISSING: %d",
+            name, targetResult, missingResult];
+        self.resultLabel.textColor = UIColor.systemGreenColor;
     } else {
         self.resultLabel.text = [NSString stringWithFormat:
-            @"PASS\n%@ was not detected\nTARGET: %d  MISSING: %d",
-            name, targetResult, missingResult];
+            @"PASS\nVulnerable signature not found\nTARGET: %d  MISSING: %d",
+            targetResult, missingResult];
         self.resultLabel.textColor = UIColor.systemGreenColor;
     }
 }
