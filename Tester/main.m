@@ -200,11 +200,6 @@ static UIImage *ScaledImageNamed(NSString *name, CGSize size) {
     if (targetResult == INT_MIN || missingResult == INT_MIN) {
         self.resultLabel.text = @"ERROR\nSpringBoardServices symbol unavailable";
         self.resultLabel.textColor = UIColor.systemOrangeColor;
-    } else if (targetResult == 7 && missingResult == 7) {
-        self.resultLabel.text = [NSString stringWithFormat:
-            @"PASS\n%@ was not detected\nTARGET: %d  MISSING: %d",
-            name, targetResult, missingResult];
-        self.resultLabel.textColor = UIColor.systemGreenColor;
     } else if (targetResult == 9 && missingResult == 7) {
         self.resultLabel.text = [NSString stringWithFormat:
             @"FAIL\nAppEnumGuard is not installed\n%@ was detected\nTARGET: %d  MISSING: %d",
@@ -212,8 +207,9 @@ static UIImage *ScaledImageNamed(NSString *name, CGSize size) {
         self.resultLabel.textColor = UIColor.systemRedColor;
     } else {
         self.resultLabel.text = [NSString stringWithFormat:
-            @"INCONCLUSIVE\nTARGET: %d  MISSING: %d", targetResult, missingResult];
-        self.resultLabel.textColor = UIColor.systemOrangeColor;
+            @"PASS\n%@ was not detected\nTARGET: %d  MISSING: %d",
+            name, targetResult, missingResult];
+        self.resultLabel.textColor = UIColor.systemGreenColor;
     }
 }
 

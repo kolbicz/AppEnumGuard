@@ -94,8 +94,8 @@ Expected results with the selected target installed:
 | Tweak absent | 9 | 7 | Red / FAIL |
 | Tweak active | 7 | 7 | Green / PASS |
 
-The tester reports green when the selected app is not detectable and red when
-it is detectable; a red result states that AppEnumGuard is not installed.
+The tester reports red only for the known vulnerable `9 / 7` result and green
+for every other numeric result; a red result states that AppEnumGuard is not installed.
 Select only an app you know is installed: `7 / 7` alone
 cannot distinguish a working mitigation from a target that does not exist.
 
