@@ -169,12 +169,9 @@ static UIImage *ScaledImageNamed(NSString *name, CGSize size) {
 }
 
 - (void)testSelectedApp:(UIButton *)sender {
-    static NSArray<NSString *> *names;
     static NSArray<NSString *> *bundleIdentifiers;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        names = @[@"WhatsApp", @"YouTube", @"Spotify",
-                  @"Dopamine", @"TrollStore", @"Reddit"];
         bundleIdentifiers = @[@"net.whatsapp.WhatsApp",
                               @"com.google.ios.youtube",
                               @"com.spotify.client",
@@ -193,7 +190,6 @@ static UIImage *ScaledImageNamed(NSString *name, CGSize size) {
             : UIColor.secondarySystemBackgroundColor;
     }
 
-    NSString *name = names[sender.tag];
     int targetResult = QueryBundleIdentifier(bundleIdentifiers[sender.tag]);
     int missingResult = QueryBundleIdentifier(@"cz.kolbi.appenumguard.missing.7f0c2d3e");
 
@@ -202,17 +198,12 @@ static UIImage *ScaledImageNamed(NSString *name, CGSize size) {
         self.resultLabel.textColor = UIColor.systemOrangeColor;
     } else if (targetResult == 9 && missingResult == 7) {
         self.resultLabel.text = [NSString stringWithFormat:
-            @"FAIL\nAppEnumGuard is not installed\n%@ was detected\nTARGET: %d  MISSING: %d",
-            name, targetResult, missingResult];
+            @"App detected\nAppEnumGuard missing\n%d / %d",
+            targetResult, missingResult];
         self.resultLabel.textColor = UIColor.systemRedColor;
-    } else if (targetResult == missingResult) {
-        self.resultLabel.text = [NSString stringWithFormat:
-            @"PASS — no distinction\n%@ cannot be distinguished from a missing app\nTARGET: %d  MISSING: %d",
-            name, targetResult, missingResult];
-        self.resultLabel.textColor = UIColor.systemGreenColor;
     } else {
         self.resultLabel.text = [NSString stringWithFormat:
-            @"PASS\nVulnerable signature not found\nTARGET: %d  MISSING: %d",
+            @"App not detected\n%d / %d",
             targetResult, missingResult];
         self.resultLabel.textColor = UIColor.systemGreenColor;
     }

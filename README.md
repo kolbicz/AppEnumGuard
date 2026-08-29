@@ -96,8 +96,8 @@ Expected results with the selected target installed:
 
 The tester reports red only for the known vulnerable `9 / 7` result and green
 for every other numeric result; a red result states that AppEnumGuard is not installed.
-Equal results such as `7 / 7` or `9 / 9` are labeled **PASS — no distinction**,
-which also covers Apple's native fix in iOS 18.5 and newer.
+Green results are labeled **App not detected**. The vulnerable `9 / 7` result
+is labeled **App detected** and **AppEnumGuard missing**.
 Select only an app you know is installed: `7 / 7` alone
 cannot distinguish a working mitigation from a target that does not exist.
 
